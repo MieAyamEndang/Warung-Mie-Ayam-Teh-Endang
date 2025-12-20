@@ -1,84 +1,384 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Toko Online + Konfirmasi Pesanan</title>
-<style>
-body { margin:0; font-family: Arial, sans-serif; background:#f2f2f2; }
-header { background:#ff6b00; color:white; text-align:center; padding:15px; font-size:20px; font-weight:bold; }
-.container { padding:15px; }
-.product { background:white; border-radius:10px; padding:10px; margin-bottom:15px; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
-.product img { width:100%; border-radius:10px; }
-.product h3 { margin:10px 0 5px; }
-.price { color:#ff6b00; font-weight:bold; margin-bottom:10px; }
-.btn { background:#ff6b00; color:white; border:none; width:100%; padding:12px; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; }
-.cart { background:white; border-radius:10px; padding:15px; margin-top:20px; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
-.cart h3 { margin-top:0; }
-.cart-item { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:14px; }
-.cart-item div { display:flex; align-items:center; }
-.qty-btn { background:#ccc; border:none; padding:4px 8px; margin:0 4px; cursor:pointer; border-radius:4px; font-weight:bold; }
-.remove-btn { background:transparent; border:none; color:#ff0000; cursor:pointer; font-size:14px; margin-left:8px; }
-.total { font-weight:bold; margin-top:10px; font-size:16px; }
-.checkout { background:#25D366; color:white; border:none; width:100%; padding:12px; border-radius:8px; font-size:16px; font-weight:bold; margin-top:10px; cursor:pointer; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Warung Teh Endang | Menu Digital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #25d366; 
+            --primary-dark: #128c7e;
+            --primary-light: #e8f9ef;
+            --secondary: #ff5722; 
+            --dark: #1a1a1a;
+            --gray: #64748b;
+            --light-gray: #f1f5f9;
+            --bg: #f8fafc;
+            --white: #ffffff;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
 
-/* Modal Popup */
-.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; }
-.modal-content { background:white; width:90%; max-width:400px; margin:100px auto; padding:20px; border-radius:10px; }
-.modal-content h3 { margin-top:0; }
-.modal-content label { display:block; margin-top:10px; font-weight:bold; }
-.modal-content input, .modal-content textarea, .modal-content select { width:100%; padding:6px; margin-top:5px; box-sizing:border-box; border-radius:5px; border:1px solid #ccc; }
-.modal-content button { margin-top:10px; padding:10px; width:100%; border:none; border-radius:6px; font-weight:bold; cursor:pointer; }
-#confirmBtn { background:#25D366; color:white; }
-#cancelBtn { background:red; color:white; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--dark); line-height: 1.5; }
+        .hidden { display: none !important; }
 
-footer { text-align:center; padding:10px; font-size:12px; color:#666; margin-top:20px; }
-</style>
+        /* --- AUTH --- */
+        #auth { position: fixed; inset: 0; background: var(--white); display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 20px; }
+        .auth-box { width: 100%; max-width: 400px; padding: 40px 30px; border-radius: 32px; box-shadow: var(--shadow); text-align: center; border: 1px solid var(--light-gray); }
+        .auth-logo { font-size: 60px; margin-bottom: 10px; }
+        .auth-btn { width: 100%; padding: 16px; margin: 12px 0; border-radius: 16px; border: 1px solid var(--light-gray); font-weight: 700; background: var(--white); cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .auth-btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+        .admin-trigger { margin-top: 30px; font-size: 13px; color: var(--gray); border: none; background: none; cursor: pointer; }
+
+        /* --- UI --- */
+        header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: var(--white); padding: 50px 20px 80px; border-radius: 0 0 40px 40px; }
+        .nav { display: flex; background: var(--white); margin: -35px 20px 25px; padding: 8px; border-radius: 20px; box-shadow: var(--shadow); position: relative; z-index: 10; }
+        .nav button { flex: 1; border: none; background: none; padding: 12px; font-weight: 700; border-radius: 14px; color: var(--gray); cursor: pointer; }
+        .nav button.active { background: var(--primary); color: var(--white); }
+
+        .categories { display: flex; gap: 10px; padding: 0 20px 20px; overflow-x: auto; scrollbar-width: none; }
+        .categories button { padding: 10px 20px; border: none; border-radius: 50px; font-weight: 700; white-space: nowrap; background: var(--white); color: var(--gray); box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; }
+        .categories button.active { background: var(--dark); color: var(--white); }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; padding: 0 20px 120px; }
+        .card { background: var(--white); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); }
+        .card img { width: 100%; height: 130px; object-fit: cover; }
+        .card-body { padding: 15px; }
+        .card-body p { margin: 0 0 12px; color: var(--secondary); font-weight: 800; }
+        .add-btn { width: 100%; padding: 10px; border: none; border-radius: 12px; font-weight: 700; background: var(--primary-light); color: var(--primary-dark); cursor: pointer; }
+
+        .cart-float { position: fixed; right: 20px; bottom: 30px; width: 65px; height: 65px; border-radius: 22px; background: var(--dark); color: var(--white); font-size: 24px; border: none; box-shadow: 0 15px 30px rgba(0,0,0,0.2); cursor: pointer; z-index: 99; }
+        .badge { position: absolute; top: -5px; right: -5px; background: var(--secondary); color: var(--white); min-width: 24px; height: 24px; border-radius: 10px; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 3px solid var(--bg); }
+        
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: flex-end; z-index: 1000; }
+        .modal-box { background: var(--white); width: 100%; max-width: 500px; padding: 30px; border-radius: 35px 35px 0 0; max-height: 90vh; overflow-y: auto; position: relative; }
+        
+        input, select, textarea { width: 100%; padding: 14px; margin: 10px 0; border-radius: 15px; border: 1px solid var(--light-gray); background: var(--bg); font-family: inherit; font-weight: 600; font-size: 16px; outline: none; }
+        .btn-checkout { background: var(--primary); color: var(--white); border: none; padding: 18px; border-radius: 20px; font-weight: 800; width: 100%; margin-top: 20px; font-size: 16px; cursor: pointer; }
+        
+        .qty-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #ddd; background: #fff; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        #qrDisplay { text-align: center; display: none; padding: 20px; border: 2px dashed var(--primary); border-radius: 20px; margin-top: 15px; background: #fff; }
+        #qrDisplay img { width: 200px; height: 200px; margin-bottom: 10px; }
+        .order-card { background: var(--white); padding: 20px; border-radius: 20px; margin-bottom: 15px; box-shadow: var(--shadow); border-left: 5px solid var(--primary); position: relative; transition: 0.3s; }
+        .order-card.completed { border-left: 5px solid #cbd5e1; opacity: 0.7; background: #f8fafc; }
+        
+        .admin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .btn-confirm { background: #3b82f6; color: white; border: none; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .btn-done { background: var(--primary-dark); color: white; border: none; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    </style>
 </head>
+
 <body>
 
-<header>Mie Ayam Endang</header>
+<audio id="bellSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
 
-<div class="container">
-
-  <!-- PRODUK -->
-  <div class="product">
-    <img src="mie-ayam.jpg" alt="Mie Ayam">
-    <h3>Mie Ayam</h3>
-    <div class="price">Rp 9.000</div>
-    <button class="btn" onclick="addToCart('Mie Ayam',9000)">Tambah ke Keranjang</button>
+<div id="auth">
+  <div class="auth-box">
+    <div class="auth-logo">🍜</div>
+    <h2>Warung Teh Endang</h2>
+    <p style="color:var(--gray); margin-bottom:30px">Pesan Menu Favorit Anda Sekarang</p>
+    <button class="auth-btn" onclick="loginUser()"><span>👤</span> Masuk & Pesan</button>
+    <button class="admin-trigger" onclick="loginAdmin()">Dashboard Pemilik</button>
   </div>
-
-  <div class="product">
-    <img src="bakso.jpg" alt="Bakso">
-    <h3>Bakso</h3>
-    <div class="price">Rp 7.000</div>
-    <button class="btn" onclick="addToCart('Bakso',7000)">Tambah ke Keranjang</button>
-  </div>
-
-  <div class="product">
-    <img src="es-dawet.jpg" alt="Es Dawet">
-    <h3>Es Dawet</h3>
-    <div class="price">Rp 3.000</div>
-    <button class="btn" onclick="addToCart('Es Dawet',3000)">Tambah ke Keranjang</button>
-  </div>
-
-  <!-- KERANJANG -->
-  <div class="cart">
-    <h3>🛒 Keranjang Belanja</h3>
-    <div id="cartItems">Keranjang masih kosong</div>
-    <div class="total" id="totalHarga">Total: Rp 0</div>
-    <button class="checkout" onclick="openModal()">Checkout</button>
-  </div>
-
 </div>
 
-<!-- MODAL KONFIRMASI -->
-<div class="modal" id="confirmModal">
-  <div class="modal-content">
-    <h3>Konfirmasi Pesanan</h3>
-    <label>Nama Pemesan</label>
-    <input type="text" id="namaPemesan" placeholder="Nama lengkap">
+<div id="user" class="hidden">
+    <header>
+        <h2 id="username">Halo</h2>
+        <p>Mau makan apa hari ini?</p>
+    </header>
+
+    <div class="nav">
+        <button id="navMenu" class="active" onclick="switchTab('menu')">MENU</button>
+        <button id="navHistory" onclick="switchTab('history')">RIWAYAT</button>
+        <button onclick="logout()" style="color:#ef4444">KELUAR</button>
+    </div>
+
+    <div id="tab-menu">
+        <div class="categories">
+            <button class="cat-item active" onclick="setCat('makanan',this)">🍜 Makanan</button>
+            <button class="cat-item" onclick="setCat('minuman',this)">🥤 Minuman</button>
+            <button class="cat-item" onclick="setCat('snack',this)">🍿 Snack</button>
+        </div>
+        <div id="productGrid" class="grid"></div>
+    </div>
+
+    <div id="tab-history" class="hidden" style="padding:0 20px 100px">
+        <div id="historyList"></div>
+    </div>
+
+    <button class="cart-float" onclick="openCart()">🛒<span id="cartCount" class="badge">0</span></button>
+</div>
+
+<div id="admin" class="hidden" style="padding:20px 20px 100px">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+        <div>
+            <h2>Dashboard Penjual</h2>
+            <small style="color:var(--gray)">Auto-hapus riwayat > 23 jam</small>
+        </div>
+        <button onclick="logout()" style="padding:8px; border-radius:10px; background:#fff; border:1px solid #ddd; cursor:pointer">Keluar</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:20px">
+        <div style="background:#fff; padding:20px; border-radius:20px">Total Omset<br><b id="omset">0</b></div>
+        <div style="background:#fff; padding:20px; border-radius:20px">Total Order<br><b id="count">0</b></div>
+    </div>
+    <div id="adminOrders"></div>
+</div>
+
+<div id="cartModal" class="modal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+        <h3>Detail Keranjang</h3>
+        <button onclick="closeCart()" style="border:none; background:none; font-size:24px; cursor:pointer;">&times;</button>
+    </div>
+    <div id="cartList"></div>
+    
+    <label style="font-weight:700; display:block; margin-top:15px">📱 Nomor WhatsApp Anda</label>
+    <input type="number" id="customerPhone" placeholder="Contoh: 08123456789">
+    <label style="font-weight:700; display:block; margin-top:5px">📝 Catatan & Alamat</label>
+    <textarea id="customerNote" placeholder="Contoh: Mie tanpa sayur..." rows="2"></textarea>
+    <label style="font-weight:700; display:block; margin-top:5px">💳 Cara Bayar</label>
+    <select id="payMethod" onchange="toggleQR(this.value)">
+        <option value="Bayar di Kasir">Bayar di Kasir (Tunai)</option>
+        <option value="QRIS">QRIS / Digital Payment</option>
+    </select>
+    <div id="qrDisplay">
+        <img id="qrisImg" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=WARUNG_TEH_ENDANG_PAY" alt="QRIS">
+        <p style="font-weight: 800; color: var(--primary-dark); margin: 0;">WARUNG TEH ENDANG</p>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; border-top:2px solid #eee; padding-top:15px">
+        <span>Total Bayar</span>
+        <h2 id="cartTotal" style="margin:0; color:var(--secondary)">Rp0</h2>
+    </div>
+    <button class="btn-checkout" onclick="checkout()">KIRIM PESANAN KE WHATSAPP</button>
+  </div>
+</div>
+
+<script>
+const WA_NUMBER = "6281334927640"; 
+const STATE = {
+    session: null,
+    cat: 'makanan',
+    cart: [],
+    db: JSON.parse(localStorage.getItem('WARUNG_ENDANG_DB')) || [],
+    products: [
+        {id:1, name:'Mie Ayam Ori', price:9000, cat:'makanan', img:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400'},
+        {id:2, name:'Mie Ayam Bakso', price:11000, cat:'makanan', img:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400'},
+        {id:3, name:'Bakso', price:7000, cat:'makanan', img:'https://images.unsplash.com/photo-1593444210080-999321350a41?w=400'},
+        {id:4, name:'Es Teh Manis', price:3000, cat:'minuman', img:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400'},
+        {id:5, name:'Es Jeruk Segar', price:3000, cat:'minuman', img:'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400'},
+        {id:6, name:'Kerupuk', price:2000, cat:'snack', img:'https://images.unsplash.com/photo-1599490659223-915224cc684a?w=400'}
+    ]
+};
+
+// --- LOGIKA NOMOR ANTREAN URUT (RESET TIAP HARI) ---
+function getNextOrderNumber() {
+    const today = new Date().toLocaleDateString();
+    let lastDate = localStorage.getItem('LAST_ORDER_DATE');
+    let currentNumber = parseInt(localStorage.getItem('ORDER_COUNTER')) || 0;
+
+    if (lastDate !== today) {
+        currentNumber = 0;
+        localStorage.setItem('LAST_ORDER_DATE', today);
+    }
+
+    currentNumber++;
+    localStorage.setItem('ORDER_COUNTER', currentNumber);
+    return currentNumber.toString().padStart(2, '0');
+}
+
+function cleanExpiredOrders() {
+    const NOW = Date.now();
+    const EXPIRE_TIME = 23 * 60 * 60 * 1000; 
+    const initialLength = STATE.db.length;
+    
+    STATE.db = STATE.db.filter(order => (NOW - order.timestamp) < EXPIRE_TIME);
+
+    if (STATE.db.length !== initialLength) {
+        localStorage.setItem('WARUNG_ENDANG_DB', JSON.stringify(STATE.db));
+    }
+}
+
+function loginUser() {
+    let savedName = localStorage.getItem('ENDANG_USER_NAME');
+    if(!savedName) {
+        savedName = prompt("Tulis nama panggilan Anda:");
+        if(!savedName) return;
+        localStorage.setItem('ENDANG_USER_NAME', savedName);
+    }
+    STATE.session = { role:'user', name: savedName };
+    document.getElementById('auth').classList.add('hidden');
+    init();
+}
+
+function loginAdmin() {
+    const p = prompt("PIN Dashboard:");
+    if(p === 'sindangl') {
+        STATE.session = { role:'admin' };
+        document.getElementById('auth').classList.add('hidden');
+        cleanExpiredOrders();
+        init();
+    } else { alert("PIN Salah!"); }
+}
+
+function logout() {
+    STATE.session = null;
+    document.getElementById('user').classList.add('hidden');
+    document.getElementById('admin').classList.add('hidden');
+    document.getElementById('auth').classList.remove('hidden');
+}
+
+function init() {
+    if(STATE.session.role === 'user') {
+        document.getElementById('user').classList.remove('hidden');
+        document.getElementById('username').innerText = "Halo, " + STATE.session.name;
+        renderProducts();
+    } else {
+        document.getElementById('admin').classList.remove('hidden');
+        renderAdmin();
+    }
+}
+
+function add(id) { 
+    const p = STATE.products.find(x => x.id === id); 
+    const item = STATE.cart.find(x => x.id === id); 
+    item ? item.qty++ : STATE.cart.push({...p, qty:1}); 
+    updateBadge(); 
+}
+
+function updateQty(id, delta) {
+    const index = STATE.cart.findIndex(x => x.id === id);
+    if(index !== -1) {
+        STATE.cart[index].qty += delta;
+        if(STATE.cart[index].qty <= 0) STATE.cart.splice(index, 1);
+    }
+    updateBadge();
+    STATE.cart.length === 0 ? closeCart() : openCart();
+}
+
+function openCart() { 
+    if(!STATE.cart.length) return alert("Keranjang kosong!"); 
+    document.getElementById('cartModal').style.display = 'flex'; 
+    let total = 0; 
+    document.getElementById('cartList').innerHTML = STATE.cart.map((i) => { 
+        total += (i.price * i.qty); 
+        return `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #f1f5f9">
+            <div style="flex:1">
+                <div style="font-weight:700">${i.name}</div>
+                <div style="color:var(--gray); font-size:13px">Rp ${i.price.toLocaleString()}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px">
+                <button class="qty-btn" onclick="updateQty(${i.id}, -1)">-</button>
+                <b style="min-width:20px; text-align:center">${i.qty}</b>
+                <button class="qty-btn" onclick="updateQty(${i.id}, 1)">+</button>
+            </div>
+        </div>`; 
+    }).join(''); 
+    document.getElementById('cartTotal').innerText = "Rp " + total.toLocaleString(); 
+}
+
+function updateBadge() { 
+    document.getElementById('cartCount').innerText = STATE.cart.reduce((s,i) => s + i.qty, 0); 
+}
+
+function checkout() {
+    const phone = document.getElementById('customerPhone').value;
+    const note = document.getElementById('customerNote').value || "-";
+    const pay = document.getElementById('payMethod').value;
+    
+    if(!phone) return alert("Mohon masukkan nomor WhatsApp Anda!");
+    
+    const total = STATE.cart.reduce((s,i) => s + (i.price * i.qty), 0);
+    
+    // GENERATE NOMOR ANTREAN URUT
+    const orderNumber = getNextOrderNumber();
+    const orderId = "ANT-" + orderNumber; 
+
+    let formattedPhone = phone.startsWith('0') ? '62' + phone.slice(1) : phone;
+
+    const orderData = { 
+        id: orderId, customer: STATE.session.name, phone: formattedPhone, 
+        items: [...STATE.cart], total: total, note: note, payment: pay, 
+        time: new Date().toLocaleString(), timestamp: Date.now(), taken: false 
+    };
+
+    STATE.db.push(orderData);
+    localStorage.setItem('WARUNG_ENDANG_DB', JSON.stringify(STATE.db));
+
+    let itemDetails = STATE.cart.map(i => `- ${i.name} (x${i.qty})`).join('\n');
+    let msg = `*PESANAN BARU - ${orderId}*\n\n👤 *Nama:* ${STATE.session.name}\n📱 *No WA:* ${formattedPhone}\n💳 *Metode:* ${pay}\n📝 *Catatan:* ${note}\n\n*DAFTAR PESANAN:*\n${itemDetails}\n\n💰 *TOTAL BAYAR: Rp ${total.toLocaleString()}*`;
+
+    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    STATE.cart = [];
+    updateBadge();
+    closeCart();
+    switchTab('history');
+}
+
+function setCat(cat, el) { 
+    STATE.cat = cat; 
+    document.querySelectorAll('.cat-item').forEach(b => b.classList.remove('active')); 
+    el.classList.add('active'); 
+    renderProducts(); 
+}
+
+function renderProducts() { 
+    document.getElementById('productGrid').innerHTML = STATE.products.filter(p => p.cat === STATE.cat).map(p => `
+    <div class="card"><img src="${p.img}"><div class="card-body"><b>${p.name}</b><p>Rp ${p.price.toLocaleString()}</p><button class="add-btn" onclick="add(${p.id})">+ Tambah</button></div></div>`).join(''); 
+}
+
+function toggleQR(val) { document.getElementById('qrDisplay').style.display = (val === 'QRIS') ? 'block' : 'none'; }
+function closeCart() { document.getElementById('cartModal').style.display = 'none'; }
+
+function switchTab(t) { 
+    document.getElementById('tab-menu').classList.toggle('hidden', t === 'history'); 
+    document.getElementById('tab-history').classList.toggle('hidden', t === 'menu'); 
+    document.getElementById('navMenu').classList.toggle('active', t === 'menu'); 
+    document.getElementById('navHistory').classList.toggle('active', t === 'history'); 
+    if(t === 'history') renderHistory(); 
+}
+
+function renderHistory() { 
+    cleanExpiredOrders();
+    const my = STATE.db.filter(o => o.customer === STATE.session.name).reverse(); 
+    document.getElementById('historyList').innerHTML = my.map(o => `
+    <div class="order-card ${o.taken ? 'completed' : ''}">
+        <div style="display:flex; justify-content:space-between"><b>${o.id}</b> <small>${o.time}</small></div>
+        <div>${o.items.map(i => i.name + ' x' + i.qty).join(', ')}</div>
+        <b style="color:var(--primary-dark)">Rp ${o.total.toLocaleString()}</b>
+    </div>`).join('') || '<center>Belum ada riwayat.</center>'; 
+}
+
+function renderAdmin() {
+    cleanExpiredOrders();
+    const total = STATE.db.reduce((s,o) => s + o.total, 0);
+    document.getElementById('omset').innerText = "Rp " + total.toLocaleString();
+    document.getElementById('count').innerText = STATE.db.length;
+    document.getElementById('adminOrders').innerHTML = STATE.db.slice().reverse().map(o => `
+        <div class="order-card ${o.taken ? 'completed' : ''}">
+            <div style="display:flex; justify-content:space-between"><b>${o.customer}</b> <small>${o.time.split(',')[1]}</small></div>
+            <small>${o.id} - ${o.phone}</small>
+            <div style="margin-top:5px">${o.items.map(i => i.name + ' x' + i.qty).join('<br>')}</div>
+            <div style="border-top:1px solid #eee; margin-top:8px; padding-top:5px"><b>Total: Rp ${o.total.toLocaleString()}</b></div>
+            <div class="admin-actions">
+                <button class="btn-confirm" onclick="sendPickupNotice('${o.customer}', '${o.id}', '${o.phone}')">📢 Kabari</button>
+                <button class="btn-done" onclick="toggleTaken('${o.id}')">${o.taken ? 'Selesai' : '✅ Selesai'}</button>
+            </div>
+        </div>`).join('') || '<center>Kosong.</center>';
+}
+
+function toggleTaken(id) { 
+    const o = STATE.db.find(x => x.id === id); 
+    if(o) o.taken = !o.taken; 
+    localStorage.setItem('WARUNG_ENDANG_DB', JSON.stringify(STATE.db)); 
+    renderAdmin(); 
+}
+
+function sendPickupNotice(n, id, ph) { 
+    window.open(`https://wa.me/${ph}?text=Halo ${n}, pesanan ${id} sudah siap!`, '_blank')    <input type="text" id="namaPemesan" placeholder="Nama lengkap">
 
     <label>Nomor Telepon</label>
     <input type="text" id="nomorPemesan" placeholder="08xxxxxxxxxx">
